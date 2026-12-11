@@ -161,13 +161,133 @@ button svg,.icon{width:20px;height:20px;flex:none;vertical-align:middle}
 @media(max-width:350px){.query-band,.tabs-box{padding-left:8px;padding-right:8px}.overview,.panel{margin-left:8px;margin-right:8px}.recommend{gap:4px;grid-template-columns:minmax(113px,1.17fr) minmax(60px,.68fr) minmax(68px,.7fr)}.recommend .primary-metric{gap:4px}.pair{padding-left:5px}.donut{width:40px;height:40px}.follow-grid>div{padding-left:4px;padding-right:4px}}
 @media(min-width:560px){body{background:radial-gradient(ellipse at 50% 18%,#e1edff,#eef3f9 62%,#e8edf4);min-height:100dvh;display:grid;place-items:center;padding:16px}.app{width:400px;height:min(868px,calc(100dvh - 32px));min-height:320px;border:1px solid #d5dfec;border-radius:24px;box-shadow:0 28px 75px -32px #506d9e85,0 2px 10px #2f568318}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+/* Report surfaces follow the staging APP report and shared selectors. */
+:root{--report-blue:#1768f5;--report-bg:#f1f2f4;--report-top:#dee8fb}
+.app{background:var(--report-bg)}
+.app-top{background:var(--report-top)}
+.app .nav{min-height:50px}
+.app .nav h1{grid-column:2;font-size:17px;font-weight:610}
+.nav #help{grid-column:3;color:#7f8792}
+.query-band{padding:4px 12px 14px;background:linear-gradient(var(--report-top),#ebeff9 68%,var(--report-bg))}
+.query-bar{align-items:center;gap:8px}
+.query-button,.query-button:first-child{border:0;border-radius:20px;min-height:32px;padding:0 12px;background:#fff;font-size:13px;font-weight:500}
+.query-button.scope{min-width:0;justify-content:flex-start;flex:1;padding:0;background:transparent;color:var(--ink);font-weight:540}
+.query-button.scope span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.query-button.scope svg:first-child{width:17px;height:17px;color:var(--ink)}
+.query-button.scope .down{margin-left:0}
+.query-button[data-action=date]{flex:none}
+.query-button .down{margin:0;width:12px;color:currentColor}
+.query-button.filters{min-width:31px;padding:0 2px;background:transparent;color:var(--body);gap:3px}
+.query-button.filters.on{color:var(--report-blue)}
+.stat-time{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;color:#575d67;font-size:12px;font-weight:400}
+.stat-time .sample{background:transparent;padding:0;color:#68727e;white-space:nowrap}
+.applied:not(:empty){margin-top:7px}
+.applied span{background:#e8f0fc;color:#2864be}
+.overview{border-radius:9px;background:#fff;gap:0;margin:0 9px 9px;padding:12px}
+.overview-head{padding:0 0 9px}
+.overview-head h2{font-size:16px;font-weight:620}
+.top-metrics,.follow-metrics{padding:0;border:0;background:none;border-radius:0;box-shadow:none}
+.follow-metrics{margin-top:10px}
+.stage,.stage.follow{font-size:13px;margin:0 0 6px;color:#393d44;font-weight:580}
+.recommend{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.recommend .primary-metric{grid-column:span 2;gap:10px;align-items:center}
+.recommend>div,.follow-grid>div{border:0;border-radius:4px;background:#f4f5f6;padding:7px 9px}
+.donut{width:42px;height:42px;margin:1px 1px 1px 0;background:conic-gradient(#1999ef var(--fill),#dfe8f1 0)}
+.donut:before{inset:5px;background:#f4f5f6}
+.donut span{font-size:10px;font-weight:550;color:#30343b}
+.metric-label,.detail-metrics dt{font-size:11px;color:#626973}
+.number,.recommend .number.primary,.follow-grid .number{font-size:21px;color:#242628;font-weight:620;letter-spacing:0}
+.follow-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.follow-grid .metric-label{min-height:0}
+.follow-grid>div.good,.follow-grid>div.risk{background:#f4f5f6}
+.follow-grid .mini-value{display:inline-block;margin:0 0 0 7px;font-size:11px}
+.follow-grid .number{display:inline-block}
+.tabs-box{background:var(--report-bg);padding:0 9px}
+.tabs{background:transparent;padding:0}
+.tabs button{font-size:13px;min-height:43px}
+.tabs button[aria-selected=true]{font-weight:560;color:var(--report-blue)}
+.tabs button[aria-selected=true]::after{background:var(--report-blue)}
+.panel{margin:0 9px 14px;padding:0;background:transparent}
+.panel-title{border:0;padding:9px 3px 8px}
+.row{border:0;border-radius:9px}
+.row-top{grid-template-columns:1fr auto 15px}
+.row-top .row-icon{display:none}
+.measure{font-weight:620;color:#252930}
+.track span{background:#1999ef}
+.detail-metrics{background:#f7f8f9}
+.scrim{background:rgb(0 0 0 / 51%)}
+.sheet-title{border:0;padding:3px 1px 0}
+.sheet-title h2{font-weight:530}
+.sheet-title .icon-btn{color:#828990}
+.sheet-body h3{font-weight:540}
+.sheet-footer{padding:10px 11px max(11px,env(safe-area-inset-bottom));gap:10px}
+.action{min-height:39px;border-radius:4px;background:var(--report-blue);font-weight:530;font-size:15px}
+.action.secondary{color:#222;background:white;border:1px solid #dadddf}
+.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chip{border:1px solid transparent;border-radius:4px;background:#f2f2f2;min-height:31px;font-weight:420}
+.chip[aria-pressed=true]{border-color:#78b1fa;background:#f3f7fd;color:#236bc5;font-weight:500}
+.field{grid-template-columns:1fr minmax(90px,auto) 16px}
+.field span:nth-child(2){display:block;background:#f2f2f2;border-radius:4px;padding:5px 9px;text-align:center;max-width:145px}
+.field span:nth-child(2).selected{background:#f3f7fd;color:#236bc5}
+.full-store{max-height:100%;height:100%;border-radius:0;background:var(--report-bg)}
+.full-store .sheet-title{height:72px;padding-top:25px;background:#fff;flex:none}
+.full-store .sheet-title>button{color:var(--ink)}
+.full-store .sheet-body{background:linear-gradient(#fff 58px,var(--report-bg) 58px);flex:1;padding:6px 12px 12px}
+.full-store .search{border-radius:4px;height:33px;min-height:33px;margin:0 0 21px;background:#f1f2f4}
+.full-store .choice-list{display:grid;align-content:start;gap:7px}
+.full-store .choice{display:flex;justify-content:flex-start;gap:8px;min-height:54px;border:0;border-radius:11px;background:#fff;padding:8px 11px;font-weight:610}
+.full-store .choice .check,.store-selectall .check{order:-1;width:17px;height:17px;border-radius:50%;border:1.5px solid #c5c9ce;display:grid;place-items:center}
+.full-store .choice[aria-pressed=true] .check,.store-selectall[aria-pressed=true] .check{background:var(--report-blue);border-color:var(--report-blue);color:white}
+.full-store .choice .check svg,.store-selectall .check svg{width:12px;height:12px}
+.full-store .choice small{display:inline;font-size:12px;font-weight:500;color:inherit}
+.full-store .sheet-footer{align-items:center;background:#fff;min-height:58px;padding:7px 12px max(8px,env(safe-area-inset-bottom))}
+.full-store .sheet-footer .action{flex:none;min-width:88px;border-radius:22px}
+.store-selectall{display:flex;align-items:center;padding:3px 2px;gap:6px;color:#68717b;white-space:nowrap}
+.store-count{margin-left:auto;color:#68717b;font-size:12px;white-space:nowrap}
+.store-count strong{color:#2468d6;font-weight:500}
+.time-sheet .sheet-body{padding:9px 12px 12px;min-height:235px}
+.date-mode{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#f1f2f4;border-radius:7px;margin-bottom:9px}
+.date-mode button{border-radius:5px;min-height:27px;font-size:13px;color:#626970}
+.date-mode button[aria-pressed=true]{color:#202126;background:#fff}
+.time-sheet .date-presets{margin:8px 0 10px}
+.time-month{text-align:center;display:block;margin:13px 0 9px;font-size:13px}
+.time-sheet .date-inputs{gap:8px;margin:11px 0 6px}
+.time-sheet .date-endpoint{height:34px;display:grid;place-items:center;position:relative;border:0;border-radius:3px;background:#f1f2f4;font-size:13px;font-variant-numeric:tabular-nums}
+.time-sheet .date-endpoint:has(button[aria-pressed=true]){background:var(--report-blue);color:white}
+.time-sheet .date-endpoint:focus-within{outline:2px solid var(--report-blue);outline-offset:2px}
+.time-sheet .date-endpoint button{width:100%;height:100%;color:inherit}
+.time-sheet .date-endpoint input{position:absolute;opacity:0;width:1px;min-height:1px;pointer-events:none}
+.date-wheels{display:grid;grid-template-columns:repeat(3,1fr);margin:7px -12px 0}
+.date-wheels.month{grid-template-columns:repeat(2,1fr)}
+.wheel{position:relative;display:grid;grid-template-rows:28px 31px 28px;align-items:stretch}
+.wheel>*{text-align:center;font-size:13px}
+.wheel>button{color:#a9adb3}
+.wheel>button:focus-visible{color:#30333a}
+.wheel .wheel-value{z-index:1;display:grid;place-items:center;background:#f4f4f4;color:#292b30}
+.wheel select{position:absolute;inset:28px 0 auto;height:31px;z-index:2;opacity:0;width:100%;font:inherit;cursor:pointer}
+.wheel:focus-within .wheel-value{outline:2px solid #9ec3fa;outline-offset:-3px}
+.entry-page .app-top{background:#cce6fb}
+.entry-page .nav h1{grid-column:1 / span 2;text-align:left;margin-left:8px}
+.entry-page #screen{background:linear-gradient(#cce6fb,#e3f0fb 50%,var(--report-bg))}
+.entry{padding:12px;margin:0}
+.entry-report-group{margin:0;border-radius:12px;background:#fff;padding:12px 9px 14px}
+.entry-report-group h2{font-size:16px;font-weight:610;margin:0 0 12px;padding-left:3px}
+.entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px}
+.entry-card{width:auto;min-width:0;display:grid;align-content:start;justify-items:center;text-align:center;gap:6px;padding:4px 0;min-height:62px;color:#2b2f33;font-size:11px}
+.entry-card .row-icon{background:var(--tile-bg,#edf6ff);color:var(--tile-ink,#167cea);width:39px;height:39px;border-radius:10px}
+.entry-card .row-icon svg{width:19px;height:19px}
+.entry-card .row-copy strong{font-size:11px;font-weight:520}
+.entry-card[data-action=entry] .row-icon{background:#e8f4ff;color:#146ae8}
+.root-tabs [aria-current=page]{color:var(--report-blue)}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="app-top">
     <div class="status" aria-hidden="true"><span>09:41</span><span class="signal" id="signals"></span></div>
-    <div class="nav"><button id="back" class="icon-btn" aria-label="返回看板入口"></button><h1 id="page-title">补货追踪看板</h1><button id="help" class="icon-btn" aria-label="统计口径"></button></div>
+    <div class="nav"><button id="back" class="icon-btn" aria-label="返回数据工具"></button><h1 id="page-title">补货追踪看板</h1><button id="help" class="icon-btn" aria-label="统计口径"></button></div>
   </header>
   <main id="screen" class="scroll" aria-label="看板内容"></main>
   <div id="entry-tabs" class="root-tabs" aria-label="APP 主导航示意" hidden></div>
@@ -180,6 +300,7 @@ const glyphs = {
   Calendar:['M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z','M8 2v4','M16 2v4','M3 9h18'],
   Filter:['M4 5h16l-6 7v6l-4 2v-8L4 5Z'],
   Information:['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z','M12 11v6','M12 7h.01'],
+  Truck:['M3 6h11v11H3z','M14 10h4l3 3v4h-7z','M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z','M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
   Store:['M4 10v10h16V10','M3 10l2-6h14l2 6','M8 20v-6h4v6'],
   TrendUp:['M4 16l5-5 4 4 7-8','M15 7h5v5'],
   TrendDown:['M4 8l5 5 4-4 7 8','M15 17h5v-5'],
@@ -194,7 +315,7 @@ const glyphs = {
 function icon(name, cls = '') {
   return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[name].map(path => `<path d="${path}"></path>`).join('')}</svg>`;
 }
-const down = icon('Right','down').replace('viewBox','style="transform:rotate(90deg)" viewBox');
+const down = '<svg class="icon down" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 4h8L6 9Z"/></svg>';
 
 const stores = [
   {id:'S101',name:'晨屿广场店',org:'云河示例公司',admin:'云河区',area:'云河东区'},
@@ -393,9 +514,9 @@ function metric(label,value,kind='',rate=null) {
 function overview(stats) {
   const recommendRate = portion(stats.first,stats.recommended);
   return `<section class="overview" aria-label="补货总览">
-    <div class="overview-head"><h2>补货总览</h2><span class="sample">示例数据</span></div>
+    <div class="overview-head"><h2>数据总览</h2></div>
     <section class="top-metrics">
-      <h3 class="stage">${icon('TrendUp')} 门店补货</h3>
+      <h3 class="stage">门店补货</h3>
       <div class="recommend">
         <div class="primary-metric">
           <span class="donut" style="--fill:${percent(recommendRate)}" aria-label="推荐已补占比 ${percent(recommendRate)}"><span>${percent(recommendRate)}</span></span>
@@ -406,7 +527,7 @@ function overview(stats) {
       </div>
     </section>
     <section class="follow-metrics">
-      <h3 class="stage follow">${icon('Clipboard')} 督导跟进</h3>
+      <h3 class="stage follow">督导跟进</h3>
       <div class="follow-grid">
         ${metric('跟进门店数',stats.followStore)}
         ${metric('跟进商品数',stats.follow)}
@@ -429,7 +550,6 @@ function card(row,index,panel) {
   return `<article class="row" data-kind="${panel.key}">
     <button class="row-head" data-action="expand" data-id="${row.id}" aria-expanded="${open}" aria-controls="${id}">
       <span class="row-top">
-        <span class="row-icon">${icon(panel.icon)}</span>
         <span class="row-copy"><strong>${row.name}</strong><span>${row.sub}</span></span>
         <span class="measure">${row.value}<small>${row.valueLabel}</small></span>
         ${icon('Right','chevron')}
@@ -457,23 +577,49 @@ function panelContent(lists) {
         `<div class="state">${icon('Clipboard')}<span>暂无匹配数据</span><button data-action="filters">调整筛选</button></div>`}
     </section>`;
 }
+const entryReports = [
+  ['日商分析','TrendUp','#eaf5ff','#147be7'],
+  ['销售分析','Dashboard','#e8f5ff','#009aee'],
+  ['商品销售分析','Clipboard','#fff4e2','#dc800b'],
+  ['门店经营分析','Store','#eaf5ff','#147be7'],
+  ['门店销售统计','Dashboard','#e9f8eb','#29a951'],
+  ['配送分析','Truck','#e8f6fd','#0d8cdb'],
+  ['备货跟踪','Clipboard','#e7f5fd','#1889dc'],
+  ['单品业绩','TrendUp','#f4edff','#8d4cda']
+];
+function renderEntry() {
+  return `<section class="entry"><section class="entry-report-group"><h2>数据工具</h2>
+    <div class="entry-grid">${entryReports.map(([label,glyph,bg,ink])=>
+      `<div class="entry-card" style="--tile-bg:${bg};--tile-ink:${ink}"><span class="row-icon">${icon(glyph)}</span><span>${label}</span></div>`).join('')}
+      <button data-action="entry" class="entry-card"><span class="row-icon">${icon('Dashboard')}</span><span class="row-copy"><strong>补货追踪看板</strong></span></button>
+    </div></section></section>`;
+}
+function datePresetLabel(range) {
+  const match = Object.entries(presets).find(([, [from,to]])=>range.from===from && range.to===to);
+  if (match) return match[0];
+  if (isWholeMonth(range)) return `${range.from.slice(0,4)}年${Number(range.from.slice(5,7))}月`;
+  return '自定义';
+}
 function render() {
   const isEntry = display === 'entry';
-  document.querySelector('#page-title').textContent = isEntry ? '看板' : '补货追踪看板';
+  document.querySelector('.app').classList.toggle('entry-page',isEntry);
+  document.querySelector('#page-title').textContent = isEntry ? '数据' : '补货追踪看板';
   document.querySelector('#back').hidden = isEntry;
   document.querySelector('#help').hidden = isEntry;
   document.querySelector('#entry-tabs').hidden = !isEntry;
   if (isEntry) {
-    screen.innerHTML = `<section class="entry"><h2>配送</h2>
-      <button data-action="entry" class="entry-card"><span class="row-icon">${icon('Dashboard')}</span>
-      <span class="row-copy"><strong>补货追踪看板</strong></span>${icon('Right','chevron')}</button></section>`;
+    screen.innerHTML = renderEntry();
     return;
   }
   const selected = activeFilterLabels();
+  const scope = current.store.length === 1 ? labelFor(current.store[0]) : current.store.length ? `${current.store.length} 家门店` : '多家门店';
   const filterButton = `<button class="query-button filters ${selected.length ? 'on' : ''}" data-action="filters">${icon('Filter')}筛选${selected.length ? ` <span>${selected.length}</span>` : ''}</button>`;
   const query = `<div class="query-band"><div class="query-bar">
-    <button class="query-button" data-action="date" aria-label="日期 ${dateLabel(current)}">${icon('Calendar')}<span>${dateLabel(current)}</span>${down}</button>
-    ${filterButton}</div><div class="applied">${selected.map(label=>`<span>${label}</span>`).join('')}</div></div>`;
+    <button class="query-button scope" data-action="quick-store" aria-label="选择门店 ${scope}">${icon('Store')}<span>${scope}</span>${down}</button>
+    <button class="query-button" data-action="date" aria-label="选择时间 ${dateLabel(current)}"><span>${datePresetLabel(current)}</span>${down}</button>
+    ${filterButton}</div>
+    <div class="stat-time"><span>统计时间：${current.from} ～ ${current.to}</span><span class="sample">示例数据</span></div>
+    <div class="applied">${selected.map(label=>`<span>${label}</span>`).join('')}</div></div>`;
   if (loadStatus === 'loading') {
     screen.innerHTML = `${query}<div class="state" role="status"><span>正在加载…</span></div>`;
     return;
@@ -511,11 +657,11 @@ function button(action,label,style='') {
 }
 function sheet(title, body, footer, mode='close') {
   overlay.innerHTML = `<button class="scrim" data-action="close" aria-label="关闭浮层" tabindex="-1"></button>
-    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+    <section class="sheet ${mode==='store'?'full-store':mode==='time'?'time-sheet':''}" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
       <header class="sheet-title">
-        ${mode === 'picker-back' ? `<button class="icon-btn" data-action="picker-back" aria-label="返回筛选">${icon('Back')}</button>` : '<span></span>'}
+        ${(mode === 'picker-back' || mode === 'store') ? `<button class="icon-btn" data-action="picker-back" aria-label="返回">${icon('Back')}</button>` : '<span></span>'}
         <h2 id="sheet-name">${title}</h2>
-        <button class="icon-btn" data-action="close" aria-label="关闭">${icon('Close')}</button>
+        ${mode === 'store' ? '<span></span>' : `<button class="icon-btn" data-action="close" aria-label="关闭">${icon('Close')}</button>`}
       </header><div class="sheet-body ${title==='统计口径'?'help-body':''}">${body}</div>
       ${footer ? `<footer class="sheet-footer">${footer}</footer>` : ''}
     </section>`;
@@ -527,12 +673,63 @@ function dateInput(key,label) {
     <input id="${key}" type="date" aria-label="${label}" value="${draft[key]}">
   </label>`;
 }
-function dateControls() {
+function datePresets() {
   const chips = Object.entries(presets).map(([label,[from,to]])=>
     `<button class="chip" data-action="preset" data-id="${label}" aria-pressed="${draft.from===from && draft.to===to}">${label}</button>`).join('');
-  return `<div class="date-presets">${chips}</div><div class="date-inputs">
+  return `<div class="date-presets">${chips}</div>`;
+}
+function dateControls() {
+  return `${datePresets()}<div class="date-inputs">
       ${dateInput('from','开始日期')}<i aria-hidden="true"></i>${dateInput('to','结束日期')}
     </div><p id="validation" class="validation" aria-live="polite"></p>`;
+}
+const padNumber = n => String(n).padStart(2,'0');
+const daysInMonth = (year,month) => new Date(year,month,0).getDate();
+const toDate = (year,month,day) => `${String(year).padStart(4,'0')}-${padNumber(month)}-${padNumber(day)}`;
+function isWholeMonth({from,to}) {
+  if (!from || !to) return false;
+  const [year,month] = from.split('-').map(Number);
+  return from===toDate(year,month,1) && to===toDate(year,month,daysInMonth(year,month));
+}
+const dateParts = value => (value || exampleDay).split('-').map(Number);
+function dateWheel(key,label,selected,start,end) {
+  const options = Array.from({length:end-start+1},(_,offset)=>start+offset);
+  const neighbor = direction => {
+    const value = selected+direction;
+    const disabled = value<start || value>end;
+    return `<button type="button" data-action="wheel-step" data-key="${key}" data-id="${value}" aria-label="${value}${label}" ${disabled?'disabled':''}>${disabled?'':`${value}${label}`}</button>`;
+  };
+  return `<div class="wheel">${neighbor(-1)}<div class="wheel-value" aria-hidden="true">${selected}${label}</div>
+       <select data-wheel="${key}" aria-label="${label}">${options.map(value=>`<option value="${value}" ${value===selected?'selected':''}>${value}${label}</option>`).join('')}</select>${neighbor(1)}</div>`;
+}
+function timeSheet() {
+  const monthMode = overlayState.mode==='month';
+  const [year,month,day] = dateParts(draft[monthMode?'from':overlayState.endpoint]);
+  const mode = `<div class="date-mode">${[['month','月'],['custom','自定义']].map(([id,label])=>
+    `<button data-action="date-mode" data-id="${id}" aria-pressed="${id===overlayState.mode}">${label}</button>`).join('')}</div>`;
+  const endpoints = `<div class="date-inputs">${[['from','开始日期'],['to','结束日期']].map(([id,label])=>
+    `<div class="date-endpoint"><button data-action="date-endpoint" data-id="${id}" type="button" aria-label="调整${label}" aria-pressed="${id===overlayState.endpoint}">${draft[id] || label}</button><input id="${id}" type="date" aria-label="${label}" value="${draft[id]}"></div>`).join('<i aria-hidden="true"></i>')}</div>`;
+  const calendar = `<div class="date-wheels ${monthMode?'month':''}">${dateWheel('year','年',year,Math.max(1,year-5),year+5)}${dateWheel('month','月',month,1,12)}${monthMode?'':dateWheel('day','日',day,1,daysInMonth(year,month))}</div>`;
+  sheet('选择时间',mode+datePresets()+(monthMode?`<span class="time-month">${year}年${month}月</span>`:endpoints)+calendar+
+    '<p id="validation" class="validation" aria-live="polite"></p>',button('apply','确定'),'time');
+}
+function changeWheel(key,value) {
+  const monthMode = overlayState.mode==='month';
+  const endpoint = monthMode ? 'from' : overlayState.endpoint;
+  let [year,month,day] = dateParts(draft[endpoint]);
+  if (key==='year') year = value;
+  if (key==='month') month = value;
+  if (key==='day') day = value;
+  const end = daysInMonth(year,month);
+  if (monthMode) {
+    draft.from = toDate(year,month,1);
+    draft.to = toDate(year,month,end);
+  } else {
+    draft[endpoint]=toDate(year,month,Math.min(day,end));
+  }
+  timeSheet();
+  checkRange();
+  overlay.querySelector(`[data-wheel="${key}"]`).focus({preventScroll:true});
 }
 function currentField(key) {
   const value = draft[key];
@@ -541,16 +738,20 @@ function currentField(key) {
   return value.length ? `已选 ${value.length} 家门店` : '全部';
 }
 function filterSheet(dateOnly = false) {
+  if (dateOnly) {
+    timeSheet();
+    return;
+  }
   const fieldRows = Object.entries(filters).map(([key,label])=>{
     const value = currentField(key);
     return `<button class="field" data-action="picker" data-key="${key}"><span>${label}</span><span class="${value==='全部'?'':'selected'}">${value}</span>${icon('Right','chevron')}</button>`;
   }).join('');
-  sheet(dateOnly?'选择日期':'筛选',
-    `${dateOnly?'':'<h3>日期</h3>'}${dateControls()}
-     ${dateOnly ? '' : `<div class="fields">${fieldRows}</div>
+  sheet('筛选',
+    `<h3>日期</h3>${dateControls()}
+     <div class="fields">${fieldRows}</div>
       <div class="validity"><div><strong>仅显示效期内任务</strong><small>补货或跟进任一阶段在效期内</small></div>
-        <button class="switch" role="switch" aria-label="仅显示效期内任务" aria-checked="${draft.valid}" data-action="valid"><span></span></button></div>`}`,
-    button('reset','重置','secondary')+button('apply','查询'));
+        <button class="switch" role="switch" aria-label="仅显示效期内任务" aria-checked="${draft.valid}" data-action="valid"><span></span></button></div>`,
+    button('reset','重置','secondary')+button('apply','确定'));
 }
 function pickerOptions(key) {
   if (key==='store') {
@@ -560,23 +761,37 @@ function pickerOptions(key) {
   if (key==='owner') return [...staff,'未分配'].map(name=>[name,name,'']);
   return [...new Set(stores.map(store=>store[key]))].map(name=>[name,name,'']);
 }
+function filteredChoices(key) {
+  const term = overlay.querySelector('#choice-search')?.value.trim().toLowerCase() || '';
+  return pickerOptions(key).filter(([,label,sub])=>`${label} ${sub}`.toLowerCase().includes(term));
+}
 function refreshChoices() {
   const {key,selections} = overlayState;
-  const search = overlay.querySelector('#choice-search');
-  const term = search?.value.trim().toLowerCase() || '';
-  const filtered = pickerOptions(key).filter(([,label,sub])=>`${label} ${sub}`.toLowerCase().includes(term));
-  const entries = [['','全部',''],...filtered];
+  const filtered = filteredChoices(key);
+  const entries = key==='store' ? filtered : [['','全部',''],...filtered];
   overlay.querySelector('.choice-list').innerHTML = entries.map(([id,label,sub])=>{
-    const selected = key==='store' ? (id ? selections.includes(id) : !selections.length) : id===selections;
+    const selected = key==='store' ? selections.includes(id) : id===selections;
+    const content = key==='store' ? `<span><small>${sub}</small> | ${label}</span>` : `<span>${label}</span>`;
     return `<button class="choice" aria-pressed="${selected}" data-action="choice" data-id="${id}">
-      <span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="check">${selected?icon('Check'):''}</span></button>`;
-  }).join('') + (term && !filtered.length ? '<div class="state">没有匹配选项</div>' : '');
+      ${content}<span class="check">${selected?icon('Check'):''}</span></button>`;
+  }).join('') || '<div class="state">没有匹配选项</div>';
+  if (key==='store') {
+    const allSelected = filtered.length>0 && filtered.every(([id])=>selections.includes(id));
+    const selectAll = overlay.querySelector('[data-action=select-all]');
+    selectAll.setAttribute('aria-pressed',allSelected);
+    selectAll.querySelector('.check').innerHTML = allSelected ? icon('Check') : '';
+    overlay.querySelector('.store-count strong').textContent = `${selections.length}项`;
+  }
 }
-function pickerSheet(key) {
-  overlayState = {type:'picker',key,selections:key==='store'?[...draft.store]:draft[key]};
-  sheet(filters[key],
-    `${key==='store' ? `<label class="search">${icon('Search')}<input id="choice-search" aria-label="搜索门店名称或代码" placeholder="搜索门店名称或代码"></label>` : ''}<div class="choice-list"></div>`,
-    button('picker-back','取消','secondary')+button('picker-confirm','确定'),'picker-back');
+function pickerSheet(key, direct=false) {
+  overlayState = {type:'picker',key,direct,selections:key==='store'?[...draft.store]:draft[key]};
+  if (key==='store') {
+    const search = `<label class="search">${icon('Search')}<input id="choice-search" aria-label="搜索门店名称或代码" placeholder="请输入门店名称或代码"></label>`;
+    const footer = '<button class="store-selectall" data-action="select-all" aria-pressed="false"><span class="check"></span>全选</button><span class="store-count">已选 <strong>0项</strong></span>'+button('picker-confirm','确定');
+    sheet('选择门店',search+'<div class="choice-list"></div>',footer,'store');
+  } else {
+    sheet(filters[key],'<div class="choice-list"></div>',button('picker-back','取消','secondary')+button('picker-confirm','确定'),'picker-back');
+  }
   refreshChoices();
 }
 function showOverlay(type, opener) {
@@ -588,9 +803,14 @@ function showOverlay(type, opener) {
     sheet('统计口径',`<dl>${explanations.map(([title,copy])=>`<div><dt>${title}</dt><dd>${copy}</dd></div>`).join('')}</dl>`,button('close','知道了'));
   } else {
     draft = {...current,store:[...current.store]};
-    filterSheet(type==='date');
+    if (type==='date') {
+      overlayState.mode = isWholeMonth(draft) ? 'month' : 'custom';
+      overlayState.endpoint = 'from';
+    }
+    if (type==='quick-store') pickerSheet('store',true);
+    else filterSheet(type==='date');
   }
-  overlay.querySelector('.sheet-title button:last-child').focus({preventScroll:true});
+  overlay.querySelector('.sheet-title button:last-of-type').focus({preventScroll:true});
 }
 function closeOverlay(restoreFocus = true) {
   overlay.hidden = true;
@@ -602,7 +822,8 @@ function closeOverlay(restoreFocus = true) {
 }
 function checkRange() {
   const message = !draft.from || !draft.to ? '请选择开始日期和结束日期' : draft.from > draft.to ? '开始日期不能晚于结束日期' : '';
-  overlay.querySelector('#validation').textContent = message;
+  const validation = overlay.querySelector('#validation');
+  if (validation) validation.textContent = message;
   return !message;
 }
 function chooseTab(id,focus=false) {
@@ -638,8 +859,8 @@ document.querySelector('#signals').innerHTML = icon('Signal')+icon('Wifi')+icon(
 document.querySelector('#back').innerHTML = icon('Back');
 document.querySelector('#help').innerHTML = icon('Information');
 document.querySelector('#entry-tabs').innerHTML = [
-  ['消息','More'],['工作台','Clipboard'],['看板','Dashboard'],['任务','Calendar'],['通讯录','Search']
-].map(([title,glyph])=>`<span ${title==='看板'?'aria-current="page"':''}>${icon(glyph)}${title}</span>`).join('');
+  ['消息','More'],['工作台','Clipboard'],['数据','Dashboard'],['任务','Calendar'],['更多','More']
+].map(([title,glyph])=>`<span ${title==='数据'?'aria-current="page"':''}>${icon(glyph)}${title}</span>`).join('');
 
 document.querySelector('#back').addEventListener('click',()=>{
   lastScroll = screen.scrollTop;
@@ -660,14 +881,37 @@ document.addEventListener('click',event=>{
       screen.scrollTop = lastScroll;
       break;
     case 'date':
+    case 'quick-store':
     case 'filters':
       showOverlay(action,control);
       break;
     case 'close':
       closeOverlay();
       break;
+    case 'date-mode': {
+      if (id===overlayState.mode) break;
+      overlayState.mode = id;
+      if (id==='month') {
+        const [year,month] = dateParts(draft.from);
+        draft.from=toDate(year,month,1);
+        draft.to=toDate(year,month,daysInMonth(year,month));
+      }
+      timeSheet();
+      overlay.querySelector(`[data-action="date-mode"][data-id="${id}"]`).focus({preventScroll:true});
+      break;
+    }
+    case 'date-endpoint':
+      overlayState.endpoint = id;
+      timeSheet();
+      checkRange();
+      overlay.querySelector(`[data-action="date-endpoint"][data-id="${id}"]`).focus({preventScroll:true});
+      break;
+    case 'wheel-step':
+      changeWheel(key,Number(id));
+      break;
     case 'preset':
       [draft.from,draft.to] = presets[id];
+      if (overlayState.type==='date') overlayState.mode = isWholeMonth(draft) ? 'month' : 'custom';
       filterSheet(overlayState.type==='date');
       overlay.querySelector(`[data-id="${id}"]`).focus({preventScroll:true});
       break;
@@ -699,16 +943,39 @@ document.addEventListener('click',event=>{
       break;
     case 'picker-back':
     case 'picker-confirm': {
-      const currentKey = overlayState.key;
+      const {key:currentKey,direct} = overlayState;
       if (action==='picker-confirm') {
         draft[currentKey] = overlayState.selections;
         if (currentKey==='org' && draft.org) {
           draft.store = draft.store.filter(id=>storeById[id].org===draft.org);
         }
       }
-      overlayState = {type:'filters'};
-      filterSheet();
-      overlay.querySelector(`[data-key="${currentKey}"]`).focus({preventScroll:true});
+      if (direct) {
+        if (action==='picker-confirm') {
+          current = draft;
+          panelState = emptyPanels();
+          closeOverlay(false);
+          screen.scrollTop = 0;
+          load();
+          document.querySelector('[data-action=quick-store]').focus({preventScroll:true});
+        } else {
+          closeOverlay();
+        }
+      } else {
+        overlayState = {type:'filters'};
+        filterSheet();
+        overlay.querySelector(`[data-key="${currentKey}"]`).focus({preventScroll:true});
+      }
+      break;
+    }
+    case 'select-all': {
+      const visible = filteredChoices('store').map(([id])=>id);
+      const selected = overlayState.selections;
+      const allSelected = visible.every(id=>selected.includes(id));
+      overlayState.selections = allSelected
+        ? selected.filter(id=>!visible.includes(id))
+        : [...new Set([...selected,...visible])];
+      refreshChoices();
       break;
     }
     case 'choice':
@@ -764,7 +1031,8 @@ overlay.addEventListener('input', event=>{
   } else if (['from','to'].includes(event.target.id)) {
     const input = event.target;
     draft[input.id]=input.value;
-    overlay.querySelector(`#face-${input.id}`).textContent = input.value.replaceAll('-','.') || input.getAttribute('aria-label');
+    const face = overlay.querySelector(`#face-${input.id}`) || input.previousElementSibling;
+    face.textContent = input.value || input.getAttribute('aria-label');
     for (const chip of overlay.querySelectorAll('[data-action=preset]')) {
       const [from,to] = presets[chip.dataset.id];
       chip.setAttribute('aria-pressed',from===draft.from && to===draft.to);
@@ -772,12 +1040,17 @@ overlay.addEventListener('input', event=>{
     checkRange();
   }
 });
+overlay.addEventListener('change',event=>{
+  const key = event.target.dataset.wheel;
+  if (key) changeWheel(key,Number(event.target.value));
+});
 document.addEventListener('keydown',event=>{
   if (!overlay.hidden) {
     if (event.key==='Escape') {
-      closeOverlay();
+      const back = overlayState?.type==='picker' && overlay.querySelector('[data-action=picker-back]');
+      if (back) back.click(); else closeOverlay();
     } else if (event.key==='Tab') {
-      const focusable = [...overlay.querySelectorAll('.sheet button,.sheet input')].filter(element=>!element.disabled);
+      const focusable = [...overlay.querySelectorAll('.sheet button,.sheet input,.sheet select')].filter(element=>!element.disabled);
       if (event.shiftKey && document.activeElement===focusable[0]) {
         event.preventDefault();
         focusable.at(-1).focus();
