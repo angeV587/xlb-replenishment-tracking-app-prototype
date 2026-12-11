@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e5f2ff">
+<title>补货追踪看板 · APP 交互原型</title>
+<style>
+:root{color-scheme:light;--brand:#0080ff;--blue:#0064de;--blue-weak:#e5f2ff;--blue-bg:#f2f9ff;--ink:#111425;--body:#434955;--muted:#6e7b8c;--line:#e5e6eb;--page:#f4f5f7;--surface:#fff;--sub:#f8f9fa;--green:#007e55;--orange:#a54816;--radius:12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button svg,.icon{width:20px;height:20px;flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+.app{height:100dvh;min-height:340px;position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;background:var(--page)}
+.app-top{flex:none;position:relative;z-index:2;background:#e8f3ff}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:650;letter-spacing:.15px}
+.signal{display:flex;align-items:center;gap:4px}
+.signal svg{width:14px;height:14px}
+.signal svg:last-child{width:18px}
+.nav{display:grid;grid-template-columns:44px 1fr 44px;min-height:48px;align-items:center;padding:0 7px}
+.nav h1,.sheet-title h2{margin:0;text-align:center;font-size:17px;font-weight:650;letter-spacing:.15px}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;color:var(--ink);border-radius:9px}
+.icon-btn:active{background:var(--blue-weak)}
+.scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0}
+.scroll::-webkit-scrollbar,.applied::-webkit-scrollbar{display:none}
+.query-band{padding:2px 12px 12px;background:linear-gradient(#e8f3ff,#f3f7fc 73%,var(--page))}
+.query-bar{display:flex;align-items:stretch;gap:8px}
+.query-button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;background:#fff;border:1px solid #dce9f7;color:var(--body);font-size:13px;font-weight:600;padding:0 9px}
+.query-button svg{width:16px;height:16px}
+.query-button:first-child{justify-content:flex-start;flex:1;text-align:left;min-width:0;padding-left:11px}
+.query-button:first-child svg:first-child{color:var(--blue)}
+.query-button .down{margin-left:auto;width:13px;color:var(--muted)}
+.query-button.filters{color:var(--blue);min-width:70px}
+.query-button.on{background:var(--blue-weak);border-color:#b9dbff}
+.applied{display:flex;gap:5px;overflow:auto;scrollbar-width:none}
+.applied:not(:empty){margin-top:8px}
+.applied span{flex:none;background:var(--blue-weak);color:var(--blue);font-size:11px;border-radius:4px;padding:3px 6px}
+.overview{margin:0 12px 10px;display:grid;gap:8px}
+.overview-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.overview-head h2{font-size:16px;margin:0;font-weight:660}
+.sample{font-size:10px;color:var(--muted);background:#edf0f4;border-radius:4px;padding:3px 5px}
+.top-metrics,.follow-metrics{padding:11px 12px 12px;background:#fff;border-radius:var(--radius);box-shadow:0 1px 2px rgb(35 64 98 / 5%)}
+.top-metrics{background:linear-gradient(140deg,#fff 48%,#f3f9ff);border:1px solid #e5effb}
+.stage{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;margin:0 0 9px}
+.stage .icon{width:16px;height:16px;color:var(--blue)}
+.stage.follow .icon{color:var(--green)}
+.stage span{margin-left:auto;color:var(--muted);font-weight:450;font-size:11px}
+.recommend{display:grid;grid-template-columns:minmax(124px,1.2fr) minmax(68px,.62fr) minmax(72px,.7fr);align-items:center;gap:8px}
+.recommend .primary-metric{display:flex;align-items:center;gap:7px}
+.donut{--fill:0%;width:47px;height:47px;border-radius:50%;position:relative;background:conic-gradient(var(--brand) var(--fill),#ddebfc 0);display:grid;place-items:center;flex:none}
+.donut:before{content:"";position:absolute;inset:5px;background:#f8fbff;border-radius:inherit}
+.donut span{z-index:1;font-size:10px;font-weight:700;color:#1a487f;letter-spacing:-.55px}
+.metric-label,.detail-metrics dt{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+.number,.mini-value,.measure{font-variant-numeric:tabular-nums}
+.number{display:block;font-size:23px;line-height:1.11;letter-spacing:-.65px;font-weight:680;margin-top:3px}
+.recommend .number.primary{color:var(--blue);font-size:26px}
+.pair{border-left:1px solid #e5eef9;padding-left:8px}
+.follow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.follow-grid>div{padding:7px 5px 6px;border-radius:7px;background:var(--sub)}
+.follow-grid .metric-label{min-height:29px;text-wrap:balance}
+.follow-grid .number{font-size:19px}
+.follow-grid .good{background:#eef9f4}
+.follow-grid .risk{background:#fff6f0}
+.mini-value{display:block;margin-top:4px;font-weight:630;font-size:11px;color:var(--muted)}
+.good .mini-value{color:var(--green)}
+.risk .mini-value{color:var(--orange)}
+.tabs-box{position:sticky;top:0;z-index:1;background:var(--page);padding:4px 12px 0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-radius:var(--radius) var(--radius) 0 0;padding:0 3px}
+.tabs button{position:relative;min-height:44px;color:var(--body);font-size:13px;white-space:nowrap;padding:0}
+.tabs button[aria-selected=true]{font-weight:700;color:var(--blue)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:0;left:50%;width:21px;height:3px;border-radius:3px;transform:translateX(-50%);background:var(--brand)}
+.panel{margin:0 12px 14px;padding:0 9px 10px;background:#fff;border-radius:0 0 var(--radius) var(--radius)}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:10px 3px 6px;border-top:1px solid #edf0f4}
+.panel-title h2{margin:0;font-weight:650;font-size:14px}
+.panel-title small{font-size:11px;color:var(--muted)}
+.list{display:grid;gap:6px}
+.row{border:1px solid #e9edf3;border-radius:9px;background:#fff;overflow:hidden}
+.row-head{width:100%;padding:10px 10px 9px;display:block;text-align:left}
+.row-top{display:grid;grid-template-columns:32px 1fr auto 15px;align-items:center;gap:8px}
+.row-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--blue-bg);color:var(--blue)}
+.row-icon svg{width:17px;height:17px}
+.row-copy{min-width:0}
+.row-copy strong{display:block;font-size:13px;font-weight:660;overflow-wrap:anywhere}
+.row-copy span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.measure{text-align:right;font-size:16px;line-height:20px;color:var(--blue);font-weight:700;white-space:nowrap}
+.measure small{display:block;font-size:10px;line-height:14px;font-weight:500;color:var(--muted)}
+.chevron{width:14px!important;height:14px!important;color:var(--muted)}
+.row-head[aria-expanded=true] .chevron{transform:rotate(90deg)}
+.track{background:#eef1f6;height:4px;display:block;overflow:hidden;border-radius:10px;margin-top:8px}
+.track span{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+.row[data-kind=follow] .track span{background:#00a870}
+.row[data-kind=reason] .track span{background:#fc8d49}
+.detail-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px;margin:0;border-top:1px solid #ecf0f5;background:#fafbfe}
+.detail-metrics dd{margin:2px 0 0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.load{width:100%;min-height:37px;margin-top:6px;color:var(--blue);font-weight:650;font-size:12px}
+.state{min-height:144px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:var(--muted);padding:14px 7px;font-size:13px}
+.state svg{color:#85a7cf;width:29px;height:29px}
+.state button{color:var(--blue);font-weight:650;min-height:37px}
+.sheet-layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgb(15 28 48 / 36%)}
+.sheet{position:relative;background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column;max-height:88%;min-height:0;animation:enter .18s ease-out}
+@keyframes enter{from{transform:translateY(18px);opacity:.7}to{transform:none;opacity:1}}
+.sheet-title{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 7px 2px;border-bottom:1px solid #edf0f4}
+.sheet-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 14px 11px}
+.sheet-body h3{font-size:14px;margin:6px 0 8px;font-weight:650}
+.sheet-body h3:first-child{margin-top:2px}
+.date-presets,.options{display:flex;gap:7px;flex-wrap:wrap}
+.chip{min-height:34px;padding:0 11px;border-radius:6px;background:#f3f5f8;font-size:12px;color:var(--body)}
+.chip[aria-pressed=true]{background:var(--blue-weak);color:var(--blue);font-weight:650}
+.date-inputs{display:grid;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);align-items:center;gap:5px;margin:8px 0 10px}
+.date-inputs input{width:100%;min-width:0;min-height:36px;border:1px solid #e5eaf2;border-radius:6px;background:#f9fafc;padding:4px 5px;font-size:12px;text-align:center}
+.date-field{position:relative;display:block;min-width:0;border-radius:6px}
+.date-field>.date-face{display:none}
+.native-picker .date-face{display:flex;min-height:36px;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;border:1px solid #e5eaf2;border-radius:6px;background:#f9fafc;font-size:12px;font-variant-numeric:tabular-nums}
+.date-face svg{color:var(--muted);width:14px;height:14px}
+.native-picker .date-field input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.native-picker .date-field:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+.date-inputs i{height:1px;background:var(--muted)}
+.validation{color:#bd411a;font-size:12px;min-height:0;margin:0}
+.fields{display:grid}
+.field{display:grid;grid-template-columns:100px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:5px;min-height:43px;border-bottom:1px solid #edf0f4;padding:0}
+.field span:nth-child(2){color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.field span:nth-child(2).selected{color:var(--blue)}
+.field svg{width:16px;height:16px}
+.validity{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 4px}
+.validity strong{display:block;font-size:13px;font-weight:650}
+.validity small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
+.switch{width:42px;height:24px;border-radius:13px;background:#dfe3e9;padding:3px;display:flex;align-items:center;flex:none}
+.switch[aria-checked=true]{background:var(--brand);justify-content:flex-end}
+.switch span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #23385225}
+.sheet-footer{display:flex;gap:8px;padding:9px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid #edf0f4}
+.action{background:var(--brand);color:white;min-height:42px;flex:1;border-radius:8px;font-size:14px;font-weight:650}
+.action.secondary{background:#edf3fc;color:var(--blue)}
+.search{display:flex;gap:8px;align-items:center;border-radius:8px;background:#f4f5f7;padding:4px 10px;width:100%;margin-bottom:7px;min-height:38px}
+.search .icon{color:var(--muted);width:16px;height:16px}
+.search input{border:0;background:transparent;min-width:0;width:100%;font-size:13px}
+.choice-list{min-height:102px}
+.choice{width:100%;text-align:left;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 3px;border-bottom:1px solid #edf0f4}
+.choice small{display:block;color:var(--muted);margin-top:2px}
+.choice[aria-pressed=true]{color:var(--blue);font-weight:650}
+.choice .check{width:17px;height:17px;border:1px solid #c9d2df;border-radius:4px;display:grid;place-items:center}
+.choice[aria-pressed=true] .check{background:var(--brand);border-color:var(--brand);color:#fff}
+.choice .check svg{width:13px;height:13px}
+.help-body{display:grid;gap:11px;padding:13px 15px 15px}
+.help-body dl{margin:0;display:grid;gap:9px}
+.help-body dt{font-weight:650}
+.help-body dd{color:var(--body);line-height:1.55;margin:3px 0 0;font-size:13px}
+.entry{padding:14px 12px}
+.entry h2{font-size:15px;font-weight:650;margin:0 0 9px}
+.entry-card{width:100%;border-radius:12px;background:#fff;display:flex;align-items:center;text-align:left;padding:13px 12px;gap:10px}
+.entry-card .row-icon{width:40px;height:40px}
+.entry-card .row-copy{flex:1}
+.entry-card .row-copy strong{font-size:15px}
+.root-tabs{height:55px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);flex:none}
+.root-tabs span{display:grid;place-content:center;justify-items:center;gap:3px;font-size:10px;color:var(--muted)}
+.root-tabs [aria-current=page]{color:var(--blue);font-weight:650}
+@media(max-width:350px){.query-band,.tabs-box{padding-left:8px;padding-right:8px}.overview,.panel{margin-left:8px;margin-right:8px}.recommend{gap:4px;grid-template-columns:minmax(113px,1.17fr) minmax(60px,.68fr) minmax(68px,.7fr)}.recommend .primary-metric{gap:4px}.pair{padding-left:5px}.donut{width:40px;height:40px}.follow-grid>div{padding-left:4px;padding-right:4px}}
+@media(min-width:560px){body{background:radial-gradient(ellipse at 50% 18%,#e1edff,#eef3f9 62%,#e8edf4);min-height:100dvh;display:grid;place-items:center;padding:16px}.app{width:400px;height:min(868px,calc(100dvh - 32px));min-height:320px;border:1px solid #d5dfec;border-radius:24px;box-shadow:0 28px 75px -32px #506d9e85,0 2px 10px #2f568318}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-top">
+    <div class="status" aria-hidden="true"><span>09:41</span><span class="signal" id="signals"></span></div>
+    <div class="nav"><button id="back" class="icon-btn" aria-label="返回看板入口"></button><h1 id="page-title">补货追踪看板</h1><button id="help" class="icon-btn" aria-label="统计口径"></button></div>
+  </header>
+  <main id="screen" class="scroll" aria-label="看板内容"></main>
+  <div id="entry-tabs" class="root-tabs" aria-label="APP 主导航示意" hidden></div>
+  <div class="sheet-layer" id="overlay" hidden></div>
+</div>
+<script>
+'use strict';
+const glyphs = {
+  Back:['m15 18-6-6 6-6'], Right:['m9 18 6-6-6-6'], Close:['M6 6l12 12','M18 6 6 18'],
+  Calendar:['M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z','M8 2v4','M16 2v4','M3 9h18'],
+  Filter:['M4 5h16l-6 7v6l-4 2v-8L4 5Z'],
+  Information:['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z','M12 11v6','M12 7h.01'],
+  Store:['M4 10v10h16V10','M3 10l2-6h14l2 6','M8 20v-6h4v6'],
+  TrendUp:['M4 16l5-5 4 4 7-8','M15 7h5v5'],
+  TrendDown:['M4 8l5 5 4-4 7 8','M15 17h5v-5'],
+  Dashboard:['M4 4h6v6H4z','M14 4h6v10h-6z','M4 14h6v6H4z','M14 18h6v2h-6z'],
+  Clipboard:['M9 5V3h6v2','M7 4H5v17h14V4h-2','M8 10h8','M8 14h8'],
+  Search:['M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z','m21 21-4.35-4.35'],
+  Stop:['M5 5h14v14H5z'], More:['M5 12h.01','M12 12h.01','M19 12h.01'], Check:['m5 12 4 4L19 6'],
+  Signal:['M4 18v-3','M8 18v-6','M12 18V9','M16 18V6'],
+  Wifi:['M5 9a11 11 0 0 1 14 0','M8 13a6 6 0 0 1 8 0','M12 17h.01'],
+  Battery:['M3 7h16v10H3z','M21 10v4']
+};
+function icon(name, cls = '') {
+  return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[name].map(path => `<path d="${path}"></path>`).join('')}</svg>`;
+}
+const down = icon('Right','down').replace('viewBox','style="transform:rotate(90deg)" viewBox');
+
+const stores = [
+  {id:'S101',name:'晨屿广场店',org:'云河示例公司',admin:'云河区',area:'云河东区'},
+  {id:'S102',name:'清岚路店',org:'云河示例公司',admin:'云河区',area:'云河西区'},
+  {id:'S103',name:'月桥社区店',org:'云河示例公司',admin:'月桥区',area:'云河东区'},
+  {id:'S104',name:'映溪广场店',org:'云河示例公司',admin:'月桥区',area:'云河西区'},
+  {id:'S201',name:'拾光里店',org:'青屿示例公司',admin:'青屿区',area:'青屿南区'},
+  {id:'S202',name:'风荷公园店',org:'青屿示例公司',admin:'青屿区',area:'青屿南区'},
+  {id:'S203',name:'平川南路店',org:'青屿示例公司',admin:'平川区',area:'青屿北区'},
+  {id:'S204',name:'晴沙社区店',org:'青屿示例公司',admin:'平川区',area:'青屿北区'}
+];
+const featuredProducts = [
+  {id:'SKU101',name:'原味苏打饼干 160g',condition:'常温'},
+  {id:'SKU102',name:'轻烘燕麦片 300g',condition:'常温'},
+  {id:'SKU103',name:'茉莉清茶 450ml',condition:'常温'},
+  {id:'SKU104',name:'海盐米饼 120g',condition:'常温'},
+  {id:'SKU105',name:'冻干草莓脆 36g',condition:'常温'},
+  {id:'SKU106',name:'无糖酸奶 180g',condition:'冷藏'},
+  {id:'SKU107',name:'乌龙茶饮料 500ml',condition:'常温'},
+  {id:'SKU108',name:'坚果燕麦棒 120g',condition:'常温'}
+];
+const pantryProducts = {
+  '海盐薄脆':['原味','芝麻味','葱香味','海苔味','椒盐味','洋葱味','番茄味','香芹味'],
+  '轻焙坚果':['腰果','碧根果','巴旦木','榛子','核桃仁','夏威夷果','开心果','混合果仁'],
+  '茶饮料':['清香乌龙','茉莉绿茶','蜜桃乌龙','大麦茶','玄米茶','柠檬红茶','白葡萄绿茶','桂花乌龙'],
+  '果干小袋':['芒果','苹果','黄桃','菠萝','蓝莓','香蕉','红枣','山楂'],
+  '全麦谷物棒':['燕麦','花生','芝麻','葡萄干','蔓越莓','蜜枣','杏仁','椰蓉'],
+  '米香脆片':['鲜米','海苔','番茄','玉米','麦芽','芝士','紫薯','黑芝麻'],
+  '即食谷物':['燕麦','藜麦','黑麦','荞麦','小米','糙米','薏米','高粱']
+};
+const products = [...featuredProducts];
+for (const [type,variants] of Object.entries(pantryProducts)) {
+  for (const variant of variants) {
+    products.push({id:`SKU${101+products.length}`,name:`${variant}${type}`,condition:'常温'});
+  }
+}
+const reasons = ['周转较慢','门店库存充足','陈列空间有限','近期销量偏低','商品规格不匹配'];
+const staff = ['运营督导 A','运营督导 B','运营督导 C','运营督导 D','运营督导 E'];
+const exampleDay = '2026-12-11';
+const presets = {
+  '本月':['2026-12-01','2026-12-31'],
+  '上月':['2026-11-01','2026-11-30'],
+  '近7天':['2026-12-05','2026-12-11']
+};
+const liveWindows = {
+  ended:{replenishmentEnd:'2026-12-07',followStart:'2026-12-08',followEnd:'2026-12-10'},
+  following:{replenishmentEnd:'2026-12-09',followStart:'2026-12-10',followEnd:'2026-12-13'},
+  waiting:{replenishmentEnd:'2026-12-10',followStart:'2026-12-12',followEnd:'2026-12-15'},
+  recommended:{replenishmentEnd:'2026-12-13',followStart:'2026-12-14',followEnd:'2026-12-17'},
+  november:{replenishmentEnd:'2026-11-19',followStart:'2026-11-20',followEnd:'2026-11-24'}
+};
+const storeById = Object.fromEntries(stores.map(store => [store.id,store]));
+function sampleBatch(store, day, phase, assigned, counts, offset = 0) {
+  const [first, followRestocked, rejected, open, expired, unassignedToFollow] = counts;
+  const task = {
+    store:storeById[store], day:`2026-${day}`, id:`${day}-${store}`, assigned,
+    ...liveWindows[phase], abnormal:expired > 0
+  };
+  const states = {first,followRestocked,rejected,open,expired,unassignedToFollow};
+  let index = 0;
+  return Object.entries(states).flatMap(([state, count]) => Array.from({length:count}, () => {
+    const itemIndex = index++;
+    return {
+      task, state, follow:!['first','unassignedToFollow'].includes(state),
+      product:products[(itemIndex + offset) % products.length],
+      reason:state === 'rejected' ? reasons[(itemIndex + offset * 2) % reasons.length] : null,
+      blacklisted:state === 'rejected' && itemIndex % 3 !== 0 || state === 'followRestocked' && itemIndex % 6 === 0
+    };
+  }));
+}
+const rows = [
+  ...sampleBatch('S101','12-03','ended',[staff[0],staff[1]],[40,10,6,0,4,0]),
+  ...sampleBatch('S101','12-08','following',[staff[0],staff[1]],[21,6,3,6,0,0],1),
+  ...sampleBatch('S102','12-04','ended',[staff[0]],[32,8,6,0,5,0],2),
+  ...sampleBatch('S103','12-05','ended',[staff[1],staff[2]],[21,9,5,0,5,0],3),
+  ...sampleBatch('S104','12-06','following',[],[22,0,0,12,0,0],4),
+  ...sampleBatch('S201','12-06','ended',[staff[3]],[29,8,7,0,3,0],5),
+  ...sampleBatch('S202','12-08','waiting',[],[24,0,0,0,0,9],6),
+  ...sampleBatch('S203','12-07','following',[staff[4]],[24,5,5,8,0,0],7),
+  ...sampleBatch('S204','12-09','recommended',[],[16,0,0,0,0,13],3),
+  ...sampleBatch('S101','11-18','november',[staff[1]],[20,4,2,0,2,0],2),
+  ...sampleBatch('S103','11-18','november',[staff[0]],[17,4,1,0,3,0],3)
+];
+const filters = {org:'组织',store:'补货门店',admin:'行政区域',area:'业务区域',owner:'跟进人'};
+const panels = [
+  {key:'store',tag:'补货任务',title:'补货任务明细',icon:'Store',unit:'家门店'},
+  {key:'follow',tag:'跟进任务',title:'跟进任务明细',icon:'Clipboard',unit:'项跟进归属'},
+  {key:'reason',tag:'拒绝原因',title:'拒绝原因分析',icon:'TrendDown',unit:'项原因'},
+  {key:'blacklist',tag:'黑名单',title:'黑名单商品明细',icon:'Stop',unit:'款商品'}
+];
+const pageSize = 4;
+const screen = document.querySelector('#screen');
+const overlay = document.querySelector('#overlay');
+const params = new URLSearchParams(location.search);
+let simulateFailure = params.get('demo') === 'retry';
+let simulatePageFailure = params.get('demo') === 'more-retry';
+const emptyPanels = () => Object.fromEntries(panels.map(({key}) => [key,{limit:pageSize,expanded:new Set(),status:'ready'}]));
+const defaults = () => ({from:presets['本月'][0],to:presets['本月'][1],org:'',store:[],admin:'',area:'',owner:'',valid:false});
+let current = defaults();
+let draft = null;
+let panelState = emptyPanels();
+let activePanel = 'store';
+let display = params.get('view') === 'entry' ? 'entry' : 'dashboard';
+let loadStatus = 'loading';
+let loadId = 0;
+let lastScroll = 0;
+let overlayState = null;
+let dialogOpener = null;
+const numeric = new Intl.NumberFormat('zh-CN');
+const fmt = value => numeric.format(value);
+const portion = (a, b) => b ? a / b * 100 : 0;
+const percent = value => `${value.toFixed(1)}%`;
+const part = (a, b) => `${fmt(a)} / ${percent(portion(a,b))}`;
+const count = (items, key) => new Set(items.map(key)).size;
+const tally = (items, predicate) => items.filter(predicate).length;
+const labelFor = id => storeById[id].name;
+const dateShort = day => day.slice(5).replace('-','.');
+const dateLabel = ({from,to}) => from.slice(0,4) === to.slice(0,4)
+  ? `${from.slice(0,4)}.${dateShort(from)} – ${dateShort(to)}`
+  : `${from.replaceAll('-','.')} – ${to.replaceAll('-','.')}`;
+const nameFor = task => task.assigned.length ? task.assigned : ['未分配'];
+const inEffect = task => exampleDay >= task.day && exampleDay <= task.replenishmentEnd
+  || exampleDay >= task.followStart && exampleDay <= task.followEnd;
+function matches(row, filter) {
+  const {store, day} = row.task;
+  return day >= filter.from && day <= filter.to
+    && (!filter.org || store.org === filter.org)
+    && (!filter.store.length || filter.store.includes(store.id))
+    && (!filter.admin || store.admin === filter.admin)
+    && (!filter.area || store.area === filter.area)
+    && (!filter.owner || row.follow && nameFor(row.task).includes(filter.owner))
+    && (!filter.valid || inEffect(row.task));
+}
+function group(items, keysFor) {
+  const result = new Map();
+  for (const row of items) {
+    for (const key of keysFor(row)) {
+      if (!result.has(key)) result.set(key,[]);
+      result.get(key).push(row);
+    }
+  }
+  return [...result];
+}
+function compute() {
+  const chosen = rows.filter(row => matches(row,current));
+  const follow = chosen.filter(row => row.follow);
+  const rejected = follow.filter(row => row.state === 'rejected');
+  const blacklist = follow.filter(row => row.blacklisted);
+  const stats = {
+    store:count(chosen,row=>row.task.store.id), recommended:chosen.length,
+    first:tally(chosen,row=>row.state==='first'), followStore:count(follow,row=>row.task.store.id),
+    follow:follow.length, restocked:tally(follow,row=>row.state==='followRestocked'), rejected:rejected.length
+  };
+  const lists = {
+    store:group(chosen,row=>[row.task.store.id]).map(([id,data])=>{
+      const n = data.length;
+      const restocked = tally(data,row=>['first','followRestocked'].includes(row.state));
+      const f = tally(data,row=>row.follow);
+      const rejectedCount = tally(data,row=>row.state==='rejected');
+      const blacklisted = tally(data,row=>row.blacklisted);
+      const rate = portion(restocked,n);
+      return {id, name:labelFor(id), sub:`${id} · ${fmt(n)} 条推荐 · ${fmt(f)} 条跟进`, value:percent(rate), valueLabel:'已补占比', rate,
+        fields:[['推荐商品数量',fmt(n)],['已补商品数 / 占比',part(restocked,n)],['跟进商品总数',fmt(f)],['跟进拒绝商品数 / 占比',part(rejectedCount,f)],['加入黑名单商品数 / 占比',part(blacklisted,f)]]};
+    }),
+    follow:group(follow,row=>current.owner ? [current.owner] : nameFor(row.task)).map(([id,data])=>{
+      const n = data.length;
+      const taskCount = count(data,row=>row.task.id);
+      const abnormal = count(data.filter(row=>row.task.abnormal),row=>row.task.id);
+      const done = tally(data,row=>row.state==='followRestocked');
+      const denied = tally(data,row=>row.state==='rejected');
+      const blacklisted = tally(data,row=>row.blacklisted);
+      const expired = tally(data,row=>row.state==='expired');
+      const rate = portion(done+denied,n);
+      return {id,name:id,sub:`${fmt(taskCount)} 项任务 · ${fmt(n)} 条跟进`,value:percent(rate),valueLabel:'跟进完成比例',rate,
+        fields:[['任务数',fmt(taskCount)],['异常关闭任务数 / 占比',part(abnormal,taskCount)],['跟进商品数',fmt(n)],['跟进完成比例',percent(rate)],['跟进已补商品数 / 占比',part(done,n)],['跟进拒绝商品数 / 占比',part(denied,n)],['黑名单商品数 / 占比',part(blacklisted,n)],['未处理商品数 / 占比',part(expired,n)]]};
+    }),
+    reason:group(rejected,row=>[row.reason]).sort((a,b)=>b[1].length-a[1].length).map(([id,data])=>{
+      const n = data.length;
+      const storeCount = count(data,row=>row.task.store.id);
+      const productCount = count(data,row=>row.product.id);
+      const rate = portion(n,rejected.length);
+      return {id,name:id,sub:`${fmt(n)} 次拒绝 · 涉及 ${fmt(storeCount)} 家门店`,value:percent(rate),valueLabel:'拒绝占比',rate,
+        fields:[['拒绝次数',fmt(n)],['拒绝占比',percent(rate)],['涉及门店数',fmt(storeCount)],['涉及商品数',fmt(productCount)]]};
+    }),
+    blacklist:group(blacklist,row=>[row.product.id]).sort((a,b)=>b[1].length-a[1].length).map(([id,data])=>{
+      const product = data[0].product;
+      return {id,name:product.name,sub:id,value:fmt(data.length),valueLabel:'黑名单次数',
+        fields:[['商品代码',id],['商品条件',product.condition],['黑名单次数',fmt(data.length)]]};
+    })
+  };
+  return {stats,lists};
+}
+function metric(label,value,kind='',rate=null) {
+  return `<div class="${kind}"><span class="metric-label">${label}</span><strong class="number">${fmt(value)}</strong>${rate === null ? '' : `<span class="mini-value">${percent(rate)}</span>`}</div>`;
+}
+function overview(stats) {
+  const recommendRate = portion(stats.first,stats.recommended);
+  return `<section class="overview" aria-label="补货总览">
+    <div class="overview-head"><h2>补货总览</h2><span class="sample">示例数据</span></div>
+    <section class="top-metrics">
+      <h3 class="stage">${icon('TrendUp')} 门店补货</h3>
+      <div class="recommend">
+        <div class="primary-metric">
+          <span class="donut" style="--fill:${percent(recommendRate)}" aria-label="推荐已补占比 ${percent(recommendRate)}"><span>${percent(recommendRate)}</span></span>
+          <div><span class="metric-label">推荐已补商品数</span><strong class="number primary">${fmt(stats.first)}</strong></div>
+        </div>
+        ${metric('补货门店数',stats.store,'pair')}
+        ${metric('推荐商品数',stats.recommended,'pair')}
+      </div>
+    </section>
+    <section class="follow-metrics">
+      <h3 class="stage follow">${icon('Clipboard')} 督导跟进</h3>
+      <div class="follow-grid">
+        ${metric('跟进门店数',stats.followStore)}
+        ${metric('跟进商品数',stats.follow)}
+        ${metric('跟进已补商品数',stats.restocked,'good',portion(stats.restocked,stats.follow))}
+        ${metric('跟进拒绝商品数',stats.rejected,'risk',portion(stats.rejected,stats.follow))}
+      </div>
+    </section>
+  </section>`;
+}
+function activeFilterLabels() {
+  return [
+    current.org,
+    current.store.length === 1 ? labelFor(current.store[0]) : current.store.length ? `${current.store.length} 家门店` : '',
+    current.admin,current.area,current.owner,current.valid ? '仅效期内' : ''
+  ].filter(Boolean);
+}
+function card(row,index,panel) {
+  const open = panelState[panel.key].expanded.has(row.id);
+  const id = `detail-${panel.key}-${index}`;
+  return `<article class="row" data-kind="${panel.key}">
+    <button class="row-head" data-action="expand" data-id="${row.id}" aria-expanded="${open}" aria-controls="${id}">
+      <span class="row-top">
+        <span class="row-icon">${icon(panel.icon)}</span>
+        <span class="row-copy"><strong>${row.name}</strong><span>${row.sub}</span></span>
+        <span class="measure">${row.value}<small>${row.valueLabel}</small></span>
+        ${icon('Right','chevron')}
+      </span>
+      ${row.rate === undefined ? '' : `<span class="track" aria-hidden="true"><span style="width:${percent(row.rate)}"></span></span>`}
+    </button>
+    <dl class="detail-metrics" id="${id}" ${open ? '' : 'hidden'}>${row.fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+  </article>`;
+}
+function pageButton(status) {
+  const titles = {ready:'查看更多',loading:'正在加载…',error:'加载失败，点击重试'};
+  return `<button class="load" data-action="more" ${status==='loading'?'disabled':''}>${titles[status]}</button>`;
+}
+function panelContent(lists) {
+  const panel = panels.find(item=>item.key===activePanel);
+  const data = lists[panel.key];
+  const state = panelState[panel.key];
+  return `<div class="tabs-box"><div class="tabs" id="tabs" role="tablist" aria-label="分析类型">${panels.map(item =>
+    `<button type="button" role="tab" id="tab-${item.key}" data-action="tab" data-id="${item.key}" aria-selected="${item.key === activePanel}" aria-controls="active-panel" tabindex="${item.key === activePanel ? 0 : -1}">${item.tag}</button>`).join('')}</div></div>
+    <section id="active-panel" class="panel" role="tabpanel" aria-labelledby="tab-${activePanel}">
+      <div class="panel-title"><h2>${panel.title}</h2><small>${fmt(data.length)} ${panel.unit}</small></div>
+      ${data.length ?
+        `<div class="list">${data.slice(0,state.limit).map((row,index)=>card(row,index,panel)).join('')}</div>
+          ${data.length > state.limit ? pageButton(state.status) : ''}` :
+        `<div class="state">${icon('Clipboard')}<span>暂无匹配数据</span><button data-action="filters">调整筛选</button></div>`}
+    </section>`;
+}
+function render() {
+  const isEntry = display === 'entry';
+  document.querySelector('#page-title').textContent = isEntry ? '看板' : '补货追踪看板';
+  document.querySelector('#back').hidden = isEntry;
+  document.querySelector('#help').hidden = isEntry;
+  document.querySelector('#entry-tabs').hidden = !isEntry;
+  if (isEntry) {
+    screen.innerHTML = `<section class="entry"><h2>配送</h2>
+      <button data-action="entry" class="entry-card"><span class="row-icon">${icon('Dashboard')}</span>
+      <span class="row-copy"><strong>补货追踪看板</strong></span>${icon('Right','chevron')}</button></section>`;
+    return;
+  }
+  const selected = activeFilterLabels();
+  const filterButton = `<button class="query-button filters ${selected.length ? 'on' : ''}" data-action="filters">${icon('Filter')}筛选${selected.length ? ` <span>${selected.length}</span>` : ''}</button>`;
+  const query = `<div class="query-band"><div class="query-bar">
+    <button class="query-button" data-action="date" aria-label="日期 ${dateLabel(current)}">${icon('Calendar')}<span>${dateLabel(current)}</span>${down}</button>
+    ${filterButton}</div><div class="applied">${selected.map(label=>`<span>${label}</span>`).join('')}</div></div>`;
+  if (loadStatus === 'loading') {
+    screen.innerHTML = `${query}<div class="state" role="status"><span>正在加载…</span></div>`;
+    return;
+  }
+  if (loadStatus === 'error') {
+    screen.innerHTML = `${query}<div class="state" role="status">${icon('Information')}<span>加载失败，请重试</span><button data-action="retry">重试</button></div>`;
+    return;
+  }
+  const {stats,lists} = compute();
+  screen.innerHTML = query + overview(stats) + panelContent(lists);
+}
+function load() {
+  const requestId = ++loadId;
+  loadStatus = 'loading';
+  render();
+  window.setTimeout(() => {
+    if (requestId !== loadId) return;
+    loadStatus = simulateFailure ? 'error' : 'ready';
+    simulateFailure = false;
+    render();
+  },150);
+}
+
+const explanations = [
+  ['时间范围','按补货任务推送日期归属两个阶段。补货或跟进任一阶段在当前效期内即纳入，已完成但未截止也纳入，两阶段等待间隙排除。'],
+  ['商品数与门店数','商品数按推荐或跟进明细行计。同一商品跨周期分别计入，补多件仍计一条。门店按门店去重，任务按任务编码去重。'],
+  ['推荐已补与门店已补','顶部「推荐已补」仅计第一阶段，除以推荐商品数。门店明细的「已补」合并两个阶段，同一推荐明细去重。'],
+  ['跟进进度与未处理','跟进完成比例为（已补＋已拒绝）÷跟进商品数。已补、拒绝、加黑与未处理占比均除以跟进商品数。未处理商品仅计截止后已超时的商品行。'],
+  ['异常关闭任务','截止仍未完成的任务计入异常关闭，异常关闭占比以跟进任务数为分母。比例保留一位小数，分母为 0 时显示 0.0%。'],
+  ['多督导与未分配','同一跟进任务关联多位督导时，每人计入完整明细，总览按明细去重。已生成且没有跟进人的任务列为「未分配」。'],
+  ['拒绝原因与黑名单','原因占比为该原因当前有效拒绝次数除以全部原因当前有效拒绝次数。黑名单按查询范围内的加入事件计数。拒绝转为已补后，历史加入事件仍保留。']
+];
+function button(action,label,style='') {
+  return `<button type="button" class="action ${style}" data-action="${action}">${label}</button>`;
+}
+function sheet(title, body, footer, mode='close') {
+  overlay.innerHTML = `<button class="scrim" data-action="close" aria-label="关闭浮层" tabindex="-1"></button>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <header class="sheet-title">
+        ${mode === 'picker-back' ? `<button class="icon-btn" data-action="picker-back" aria-label="返回筛选">${icon('Back')}</button>` : '<span></span>'}
+        <h2 id="sheet-name">${title}</h2>
+        <button class="icon-btn" data-action="close" aria-label="关闭">${icon('Close')}</button>
+      </header><div class="sheet-body ${title==='统计口径'?'help-body':''}">${body}</div>
+      ${footer ? `<footer class="sheet-footer">${footer}</footer>` : ''}
+    </section>`;
+  overlay.hidden = false;
+}
+function dateInput(key,label) {
+  return `<label class="date-field">
+    <span class="date-face" aria-hidden="true"><span id="face-${key}">${draft[key].replaceAll('-','.') || label}</span>${icon('Calendar')}</span>
+    <input id="${key}" type="date" aria-label="${label}" value="${draft[key]}">
+  </label>`;
+}
+function dateControls() {
+  const chips = Object.entries(presets).map(([label,[from,to]])=>
+    `<button class="chip" data-action="preset" data-id="${label}" aria-pressed="${draft.from===from && draft.to===to}">${label}</button>`).join('');
+  return `<div class="date-presets">${chips}</div><div class="date-inputs">
+      ${dateInput('from','开始日期')}<i aria-hidden="true"></i>${dateInput('to','结束日期')}
+    </div><p id="validation" class="validation" aria-live="polite"></p>`;
+}
+function currentField(key) {
+  const value = draft[key];
+  if (key!=='store') return value || '全部';
+  if (value.length===1) return labelFor(value[0]);
+  return value.length ? `已选 ${value.length} 家门店` : '全部';
+}
+function filterSheet(dateOnly = false) {
+  const fieldRows = Object.entries(filters).map(([key,label])=>{
+    const value = currentField(key);
+    return `<button class="field" data-action="picker" data-key="${key}"><span>${label}</span><span class="${value==='全部'?'':'selected'}">${value}</span>${icon('Right','chevron')}</button>`;
+  }).join('');
+  sheet(dateOnly?'选择日期':'筛选',
+    `${dateOnly?'':'<h3>日期</h3>'}${dateControls()}
+     ${dateOnly ? '' : `<div class="fields">${fieldRows}</div>
+      <div class="validity"><div><strong>仅显示效期内任务</strong><small>补货或跟进任一阶段在效期内</small></div>
+        <button class="switch" role="switch" aria-label="仅显示效期内任务" aria-checked="${draft.valid}" data-action="valid"><span></span></button></div>`}`,
+    button('reset','重置','secondary')+button('apply','查询'));
+}
+function pickerOptions(key) {
+  if (key==='store') {
+    const allowedStores = stores.filter(store=>!draft.org || store.org===draft.org);
+    return allowedStores.map(({id,name})=>[id,name,id]);
+  }
+  if (key==='owner') return [...staff,'未分配'].map(name=>[name,name,'']);
+  return [...new Set(stores.map(store=>store[key]))].map(name=>[name,name,'']);
+}
+function refreshChoices() {
+  const {key,selections} = overlayState;
+  const search = overlay.querySelector('#choice-search');
+  const term = search?.value.trim().toLowerCase() || '';
+  const filtered = pickerOptions(key).filter(([,label,sub])=>`${label} ${sub}`.toLowerCase().includes(term));
+  const entries = [['','全部',''],...filtered];
+  overlay.querySelector('.choice-list').innerHTML = entries.map(([id,label,sub])=>{
+    const selected = key==='store' ? (id ? selections.includes(id) : !selections.length) : id===selections;
+    return `<button class="choice" aria-pressed="${selected}" data-action="choice" data-id="${id}">
+      <span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="check">${selected?icon('Check'):''}</span></button>`;
+  }).join('') + (term && !filtered.length ? '<div class="state">没有匹配选项</div>' : '');
+}
+function pickerSheet(key) {
+  overlayState = {type:'picker',key,selections:key==='store'?[...draft.store]:draft[key]};
+  sheet(filters[key],
+    `${key==='store' ? `<label class="search">${icon('Search')}<input id="choice-search" aria-label="搜索门店名称或代码" placeholder="搜索门店名称或代码"></label>` : ''}<div class="choice-list"></div>`,
+    button('picker-back','取消','secondary')+button('picker-confirm','确定'),'picker-back');
+  refreshChoices();
+}
+function showOverlay(type, opener) {
+  dialogOpener = opener;
+  overlayState = {type};
+  screen.inert = true;
+  document.querySelector('.app-top').inert = true;
+  if (type==='help') {
+    sheet('统计口径',`<dl>${explanations.map(([title,copy])=>`<div><dt>${title}</dt><dd>${copy}</dd></div>`).join('')}</dl>`,button('close','知道了'));
+  } else {
+    draft = {...current,store:[...current.store]};
+    filterSheet(type==='date');
+  }
+  overlay.querySelector('.sheet-title button:last-child').focus({preventScroll:true});
+}
+function closeOverlay(restoreFocus = true) {
+  overlay.hidden = true;
+  screen.inert = false;
+  document.querySelector('.app-top').inert = false;
+  overlayState = null;
+  draft = null;
+  if (restoreFocus && dialogOpener?.isConnected) dialogOpener.focus({preventScroll:true});
+}
+function checkRange() {
+  const message = !draft.from || !draft.to ? '请选择开始日期和结束日期' : draft.from > draft.to ? '开始日期不能晚于结束日期' : '';
+  overlay.querySelector('#validation').textContent = message;
+  return !message;
+}
+function chooseTab(id,focus=false) {
+  if (activePanel===id) return;
+  const before = screen.scrollTop;
+  const tabs = document.querySelector('.tabs-box');
+  const atTabs = tabs.getBoundingClientRect().top <= screen.getBoundingClientRect().top+1;
+  activePanel = id;
+  render();
+  if (atTabs) {
+    const target = document.querySelector('.tabs-box');
+    screen.scrollTop += target.getBoundingClientRect().top - screen.getBoundingClientRect().top;
+  } else {
+    screen.scrollTop = before;
+  }
+  if (focus) document.querySelector(`#tab-${id}`).focus({preventScroll:true});
+}
+
+if (typeof HTMLInputElement.prototype.showPicker==='function') {
+  document.querySelector('.app').classList.add('native-picker');
+  overlay.addEventListener('click',event=>{
+    if (event.target.type!=='date') return;
+    try {
+      event.target.showPicker();
+    } catch {
+      document.querySelector('.app').classList.remove('native-picker');
+      event.target.focus();
+    }
+  });
+}
+
+document.querySelector('#signals').innerHTML = icon('Signal')+icon('Wifi')+icon('Battery');
+document.querySelector('#back').innerHTML = icon('Back');
+document.querySelector('#help').innerHTML = icon('Information');
+document.querySelector('#entry-tabs').innerHTML = [
+  ['消息','More'],['工作台','Clipboard'],['看板','Dashboard'],['任务','Calendar'],['通讯录','Search']
+].map(([title,glyph])=>`<span ${title==='看板'?'aria-current="page"':''}>${icon(glyph)}${title}</span>`).join('');
+
+document.querySelector('#back').addEventListener('click',()=>{
+  lastScroll = screen.scrollTop;
+  display = 'entry';
+  render();
+  screen.scrollTop = 0;
+  document.querySelector('[data-action=entry]').focus({preventScroll:true});
+});
+document.querySelector('#help').addEventListener('click',event=>showOverlay('help',event.currentTarget));
+document.addEventListener('click',event=>{
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+  const {action,id,key} = control.dataset;
+  switch (action) {
+    case 'entry':
+      display = 'dashboard';
+      render();
+      screen.scrollTop = lastScroll;
+      break;
+    case 'date':
+    case 'filters':
+      showOverlay(action,control);
+      break;
+    case 'close':
+      closeOverlay();
+      break;
+    case 'preset':
+      [draft.from,draft.to] = presets[id];
+      filterSheet(overlayState.type==='date');
+      overlay.querySelector(`[data-id="${id}"]`).focus({preventScroll:true});
+      break;
+    case 'reset':
+      if (overlayState.type==='date') {
+        [draft.from,draft.to] = presets['本月'];
+      } else {
+        draft = defaults();
+      }
+      filterSheet(overlayState.type==='date');
+      overlay.querySelector('[data-action=reset]').focus({preventScroll:true});
+      break;
+    case 'apply':
+      if (!checkRange()) break;
+      current = draft;
+      panelState = emptyPanels();
+      closeOverlay(false);
+      screen.scrollTop = 0;
+      load();
+      document.querySelector('[data-action=filters]').focus({preventScroll:true});
+      break;
+    case 'valid':
+      draft.valid = !draft.valid;
+      control.setAttribute('aria-checked',draft.valid);
+      break;
+    case 'picker':
+      pickerSheet(key);
+      (overlay.querySelector('#choice-search') || overlay.querySelector('[data-action=picker-back]')).focus({preventScroll:true});
+      break;
+    case 'picker-back':
+    case 'picker-confirm': {
+      const currentKey = overlayState.key;
+      if (action==='picker-confirm') {
+        draft[currentKey] = overlayState.selections;
+        if (currentKey==='org' && draft.org) {
+          draft.store = draft.store.filter(id=>storeById[id].org===draft.org);
+        }
+      }
+      overlayState = {type:'filters'};
+      filterSheet();
+      overlay.querySelector(`[data-key="${currentKey}"]`).focus({preventScroll:true});
+      break;
+    }
+    case 'choice':
+      if (overlayState.key!=='store') {
+        overlayState.selections = id;
+      } else if (!id) {
+        overlayState.selections = [];
+      } else {
+        const selections = overlayState.selections;
+        overlayState.selections = selections.includes(id) ? selections.filter(value=>value!==id) : [...selections,id];
+      }
+      refreshChoices();
+      overlay.querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true});
+      break;
+    case 'tab':
+      chooseTab(id,true);
+      break;
+    case 'expand': {
+      const expanded = panelState[activePanel].expanded;
+      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+      control.setAttribute('aria-expanded',expanded.has(id));
+      document.getElementById(control.getAttribute('aria-controls')).hidden = !expanded.has(id);
+      break;
+    }
+    case 'more': {
+      const panelKey = activePanel;
+      const state = panelState[panelKey];
+      const firstNew = state.limit;
+      state.status = 'loading';
+      render();
+      window.setTimeout(()=>{
+        if (state !== panelState[panelKey]) return;
+        const failed = simulatePageFailure;
+        simulatePageFailure = false;
+        state.status = failed ? 'error' : 'ready';
+        if (!failed) state.limit += pageSize;
+        if (panelKey === activePanel && display === 'dashboard') {
+          render();
+          const target = failed ? screen.querySelector('.load') : screen.querySelectorAll('.row-head')[firstNew];
+          if (overlay.hidden) target?.focus({preventScroll:true});
+        }
+      },150);
+      break;
+    }
+    case 'retry':
+      load();
+      break;
+  }
+});
+overlay.addEventListener('input', event=>{
+  if (event.target.id==='choice-search') {
+    refreshChoices();
+  } else if (['from','to'].includes(event.target.id)) {
+    const input = event.target;
+    draft[input.id]=input.value;
+    overlay.querySelector(`#face-${input.id}`).textContent = input.value.replaceAll('-','.') || input.getAttribute('aria-label');
+    for (const chip of overlay.querySelectorAll('[data-action=preset]')) {
+      const [from,to] = presets[chip.dataset.id];
+      chip.setAttribute('aria-pressed',from===draft.from && to===draft.to);
+    }
+    checkRange();
+  }
+});
+document.addEventListener('keydown',event=>{
+  if (!overlay.hidden) {
+    if (event.key==='Escape') {
+      closeOverlay();
+    } else if (event.key==='Tab') {
+      const focusable = [...overlay.querySelectorAll('.sheet button,.sheet input')].filter(element=>!element.disabled);
+      if (event.shiftKey && document.activeElement===focusable[0]) {
+        event.preventDefault();
+        focusable.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement===focusable.at(-1)) {
+        event.preventDefault();
+        focusable[0].focus();
+      }
+    }
+    return;
+  }
+  if (event.target.getAttribute('role')!=='tab') return;
+  const index = panels.findIndex(({key})=>key===activePanel);
+  const offset = {ArrowLeft:-1,ArrowRight:1}[event.key];
+  if (offset) {
+    event.preventDefault();
+    chooseTab(panels[(index+offset+panels.length)%panels.length].key,true);
+  }
+});
+load();
+</script>
+</body>
+</html>
