@@ -42,7 +42,6 @@ button svg,.icon{width:20px;height:20px;flex:none;vertical-align:middle}
 .overview{margin:0 12px 10px;display:grid;gap:8px}
 .overview-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
 .overview-head h2{font-size:16px;margin:0;font-weight:660}
-.sample{font-size:10px;color:var(--muted);background:#edf0f4;border-radius:4px;padding:3px 5px}
 .top-metrics,.follow-metrics{padding:11px 12px 12px;background:#fff;border-radius:var(--radius);box-shadow:0 1px 2px rgb(35 64 98 / 5%)}
 .top-metrics{background:linear-gradient(140deg,#fff 48%,#f3f9ff);border:1px solid #e5effb}
 .stage{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;margin:0 0 9px}
@@ -180,8 +179,7 @@ button svg,.icon{width:20px;height:20px;flex:none;vertical-align:middle}
 .query-button .down{margin:0;width:12px;color:currentColor}
 .query-button.filters{min-width:31px;padding:0 2px;background:transparent;color:var(--body);gap:3px}
 .query-button.filters.on{color:var(--report-blue)}
-.stat-time{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;color:#575d67;font-size:12px;font-weight:400}
-.stat-time .sample{background:transparent;padding:0;color:#68727e;white-space:nowrap}
+.stat-time{margin-top:10px;color:#575d67;font-size:12px;font-weight:400}
 .applied:not(:empty){margin-top:7px}
 .applied span{background:#e8f0fc;color:#2864be}
 .overview{border-radius:9px;background:#fff;gap:0;margin:0 9px 9px;padding:12px}
@@ -618,7 +616,7 @@ function render() {
     <button class="query-button scope" data-action="quick-store" aria-label="选择门店 ${scope}">${icon('Store')}<span>${scope}</span>${down}</button>
     <button class="query-button" data-action="date" aria-label="选择时间 ${dateLabel(current)}"><span>${datePresetLabel(current)}</span>${down}</button>
     ${filterButton}</div>
-    <div class="stat-time"><span>统计时间：${current.from} ～ ${current.to}</span><span class="sample">示例数据</span></div>
+    <div class="stat-time"><span>统计时间：${current.from} ～ ${current.to}</span></div>
     <div class="applied">${selected.map(label=>`<span>${label}</span>`).join('')}</div></div>`;
   if (loadStatus === 'loading') {
     screen.innerHTML = `${query}<div class="state" role="status"><span>正在加载…</span></div>`;
