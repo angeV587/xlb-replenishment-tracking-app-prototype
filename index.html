@@ -326,14 +326,14 @@ const stores = [
   {id:'S204',name:'晴沙社区店',org:'青屿示例公司',admin:'平川区',area:'青屿北区'}
 ];
 const featuredProducts = [
-  {id:'SKU101',name:'原味苏打饼干 160g',condition:'常温'},
-  {id:'SKU102',name:'轻烘燕麦片 300g',condition:'常温'},
-  {id:'SKU103',name:'茉莉清茶 450ml',condition:'常温'},
-  {id:'SKU104',name:'海盐米饼 120g',condition:'常温'},
-  {id:'SKU105',name:'冻干草莓脆 36g',condition:'常温'},
-  {id:'SKU106',name:'无糖酸奶 180g',condition:'冷藏'},
-  {id:'SKU107',name:'乌龙茶饮料 500ml',condition:'常温'},
-  {id:'SKU108',name:'坚果燕麦棒 120g',condition:'常温'}
+  {id:'SKU101',name:'原味苏打饼干 160g'},
+  {id:'SKU102',name:'轻烘燕麦片 300g'},
+  {id:'SKU103',name:'茉莉清茶 450ml'},
+  {id:'SKU104',name:'海盐米饼 120g'},
+  {id:'SKU105',name:'冻干草莓脆 36g'},
+  {id:'SKU106',name:'无糖酸奶 180g'},
+  {id:'SKU107',name:'乌龙茶饮料 500ml'},
+  {id:'SKU108',name:'坚果燕麦棒 120g'}
 ];
 const pantryProducts = {
   '海盐薄脆':['原味','芝麻味','葱香味','海苔味','椒盐味','洋葱味','番茄味','香芹味'],
@@ -347,7 +347,7 @@ const pantryProducts = {
 const products = [...featuredProducts];
 for (const [type,variants] of Object.entries(pantryProducts)) {
   for (const variant of variants) {
-    products.push({id:`SKU${101+products.length}`,name:`${variant}${type}`,condition:'常温'});
+    products.push({id:`SKU${101+products.length}`,name:`${variant}${type}`});
   }
 }
 const reasons = ['周转较慢','门店库存充足','陈列空间有限','近期销量偏低','商品规格不匹配'];
@@ -501,7 +501,7 @@ function compute() {
     blacklist:group(blacklist,row=>[row.product.id]).sort((a,b)=>b[1].length-a[1].length).map(([id,data])=>{
       const product = data[0].product;
       return {id,name:product.name,sub:id,value:fmt(data.length),valueLabel:'黑名单次数',
-        fields:[['商品代码',id],['商品条件',product.condition],['黑名单次数',fmt(data.length)]]};
+        fields:[['商品代码',id],['黑名单次数',fmt(data.length)]]};
     })
   };
   return {stats,lists};
